@@ -1,0 +1,53 @@
+package org.videolan.vlc.media.queue
+
+import android.content.Context
+import android.content.SharedPreferences
+import org.videolan.tools.AppContextProvider
+import java.util.Random
+
+/**
+ * Persistent "last played" timestamps. Used by the shuffle to avoid
+ * repeating tracks played in the last [WINDOW_DAYS] days, even across restarts.
+ */
+object ShuffleHistory {
+    private const val PREFS_NAME = "shuffle_history"
+    const val WINDOW_DAYS = 7
+    private const val DAY_MS = 24L * 60L * 60L * 1000L
+
+    private val prefs: SharedPreferences by lazy {
+        AppContextProvider.appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    }
+
+    private val timestamps: HashMap<String, Long> by lazy {
+        val map = HashMap<String, Long>()
+        for ((key, value) in prefs.all) if (value is Long) map[key] = value
+        map
+    }
+
+    @Synchronized
+    fun markPlayed(key: String, now: Long = System.currentTimeMillis()) {
+        timestamps[key] = now
+        prefs.edit().putLong(key, now).apply()
+    }
+
+    @Synchronized
+    fun lastPlayedAt(key: String): Long = timestamps[key] ?: 0L
+
+    fun playedRecently(key: String, now: Long = System.currentTimeMillis()): Boolean {
+        val t = lastPlayedAt(key)
+        return t != 0L && now - t < WINDOW_DAYS * DAY_MS
+    }
+
+    /**
+     * Random index among those not played in the last [WINDOW_DAYS] days.
+     * If all were played recently, random among the least recently played.
+     */
+    fun pick(indices: List<Int>, keyOf: (Int) -> String?, random: Random): Int {
+        val now = System.currentTimeMillis()
+        val fresh = indices.filter { i -> keyOf(i)?.let { !playedRecently(it, now) } ?: true }
+        if (fresh.isNotEmpty()) return fresh[random.nextInt(fresh.size)]
+        val oldest = indices.minOf { i -> keyOf(i)?.let { lastPlayedAt(it) } ?: 0L }
+        val oldestIdx = indices.filter { i -> (keyOf(i)?.let { lastPlayedAt(it) } ?: 0L) == oldest }
+        return oldestIdx[random.nextInt(oldestIdx.size)]
+    }
+}

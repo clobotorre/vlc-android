@@ -73,6 +73,7 @@ class QueueNavigator(
         expandFn: (suspend (Boolean, Boolean) -> Int)? = null
     ) {
         val media = playQueue.getCurrentMedia()
+        media?.uri?.toString()?.let { ShuffleHistory.markPlayed(it) }
         if (expand && media != null && expandFn != null) {
             nextIndex = expandFn(media.type == MediaWrapper.TYPE_STREAM, media.hasFlag(MediaWrapper.MEDIA_NO_PARSE))
         } else {
@@ -100,14 +101,14 @@ class QueueNavigator(
                 }
                 val candidates = (0 until size).filter { it != currentIndex && !previous.contains(it) }
                 if (candidates.isNotEmpty()) {
-                    nextIndex = candidates[random.nextInt(candidates.size)]
+                    nextIndex = ShuffleHistory.pick(candidates, { playQueue.getMedia(it)?.uri?.toString() }, random)
                 } else if (repeating.value == PlaybackStateCompat.REPEAT_MODE_NONE) {
                     nextIndex = -1
                     return
                 } else {
                     previous.clear()
                     val repeatCandidates = (0 until size).filter { it != currentIndex }
-                    nextIndex = if (repeatCandidates.isNotEmpty()) repeatCandidates[random.nextInt(repeatCandidates.size)] else -1
+                    nextIndex = if (repeatCandidates.isNotEmpty()) ShuffleHistory.pick(repeatCandidates, { playQueue.getMedia(it)?.uri?.toString() }, random) else -1
                 }
             } else {
                 if (currentIndex > 0) prevIndex = currentIndex - 1
