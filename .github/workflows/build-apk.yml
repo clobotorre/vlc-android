@@ -18,11 +18,12 @@ jobs:
           SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
           yes | "$SDKM" --licenses || true
       - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x gradlew
+        with:
+          gradle-version: current
       - name: List assemble tasks
-        run: ./gradlew tasks --all | grep -i assemble || true
+        run: gradle tasks --all | grep -i assemble || true
       - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: vlc-debug-apk
