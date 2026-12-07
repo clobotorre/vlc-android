@@ -2,7 +2,7 @@ package org.videolan.vlc.media.queue
 
 import android.content.Context
 import android.content.SharedPreferences
-import org.videolan.tools.AppContextProvider
+import org.videolan.resources.AppContextProvider
 import java.util.Random
 
 /**
