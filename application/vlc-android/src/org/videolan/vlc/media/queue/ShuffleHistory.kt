@@ -3,6 +3,7 @@ package org.videolan.vlc.media.queue
 import android.content.Context
 import android.content.SharedPreferences
 import org.videolan.resources.AppContextProvider
+import org.videolan.tools.Settings
 import java.util.Random
 
 /**
@@ -11,7 +12,8 @@ import java.util.Random
  */
 object ShuffleHistory {
     private const val PREFS_NAME = "shuffle_history"
-    const val WINDOW_DAYS = 7
+    const val KEY_WINDOW_DAYS = "shuffle_avoid_days"
+    private const val DEFAULT_WINDOW_DAYS = 7
     private const val DAY_MS = 24L * 60L * 60L * 1000L
 
     private val prefs: SharedPreferences by lazy {
@@ -35,7 +37,8 @@ object ShuffleHistory {
 
     fun playedRecently(key: String, now: Long = System.currentTimeMillis()): Boolean {
         val t = lastPlayedAt(key)
-        return t != 0L && now - t < WINDOW_DAYS * DAY_MS
+        val days = Settings.getInstance(AppContextProvider.appContext).getInt(KEY_WINDOW_DAYS, DEFAULT_WINDOW_DAYS)
+        return days > 0 && t != 0L && now - t < days * DAY_MS
     }
 
     /**

@@ -27,6 +27,17 @@
             android:summary="@string/force_shuffle_summary"
             android:title="@string/force_shuffle_title"/>
 
+        <SeekBarPreference
+            app:singleLineTitle="false"
+            android:key="shuffle_avoid_days"
+            android:title="Evitar repetir canciones en aleatorio (días)"
+            android:summary="Días sin repetir canciones ya reproducidas (0 = desactivado)"
+            android:defaultValue="7"
+            app:min="0"
+            android:max="30"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false"/>
+
     </PreferenceCategory>
 
 
