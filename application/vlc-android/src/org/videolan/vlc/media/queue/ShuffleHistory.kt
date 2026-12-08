@@ -14,7 +14,7 @@ object ShuffleHistory {
     private const val PREFS_NAME = "shuffle_history"
     const val KEY_WINDOW_DAYS = "shuffle_avoid_days"
     private const val DEFAULT_WINDOW_DAYS = 7
-&
+    private const val DAY_MS = 24L * 60L * 60L * 1000L
     private const val MAX_AGE_DAYS = 90
 
     private val prefs: SharedPreferences by lazy {
