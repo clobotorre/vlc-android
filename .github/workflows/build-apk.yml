@@ -36,7 +36,8 @@ jobs:
         run: gradle assembleDebug --stacktrace
       - name: DIAG signingReport
         if: always()
-        run: gradle :application:app:signingReport | grep -A8 -E "^Variant: debug$" || true
+        run: |
+          gradle :application:app:signingReport | grep -A8 -E "^Variant: debug$" || true
       - name: DIAG signer after build
         if: always()
         run: |
