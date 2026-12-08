@@ -14,7 +14,8 @@ object ShuffleHistory {
     private const val PREFS_NAME = "shuffle_history"
     const val KEY_WINDOW_DAYS = "shuffle_avoid_days"
     private const val DEFAULT_WINDOW_DAYS = 7
-    private const val DAY_MS = 24L * 60L * 60L * 1000L
+&
+    private const val MAX_AGE_DAYS = 90
 
     private val prefs: SharedPreferences by lazy {
         AppContextProvider.appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -22,7 +23,13 @@ object ShuffleHistory {
 
     private val timestamps: HashMap<String, Long> by lazy {
         val map = HashMap<String, Long>()
-        for ((key, value) in prefs.all) if (value is Long) map[key] = value
+        val cutoff = System.currentTimeMillis() - MAX_AGE_DAYS * DAY_MS
+        val editor = prefs.edit()
+        for ((key, value) in prefs.all) {
+            if (value !is Long) continue
+            if (value < cutoff) editor.remove(key) else map[key] = value
+        }
+        editor.apply()
         map
     }
 
