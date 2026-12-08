@@ -50,4 +50,8 @@ object ShuffleHistory {
         val oldestIdx = indices.filter { i -> (keyOf(i)?.let { lastPlayedAt(it) } ?: 0L) == oldest }
         return oldestIdx[random.nextInt(oldestIdx.size)]
     }
+
+    /** Random start index for "play shuffled" entry points, avoiding recently played tracks. */
+    fun randomStart(size: Int, keyOf: (Int) -> String?): Int =
+        pick((0 until size).toList(), keyOf, java.security.SecureRandom())
 }

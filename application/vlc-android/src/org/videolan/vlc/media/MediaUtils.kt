@@ -51,6 +51,7 @@ import org.videolan.vlc.providers.medialibrary.VideoGroupsProvider
 import org.videolan.vlc.util.*
 import java.io.File
 import java.security.SecureRandom
+import org.videolan.vlc.media.queue.ShuffleHistory
 import java.util.*
 import kotlin.math.min
 
@@ -211,7 +212,7 @@ object MediaUtils {
             }
         }, { l, service ->
             l.takeIf { l.isNotEmpty() }?.let { list ->
-                service.load(list, if (shuffle) SecureRandom().nextInt(list.size) else position)
+                service.load(list, if (shuffle) ShuffleHistory.randomStart(list.size) { list[it].uri?.toString() } else position)
                 if (shuffle && !service.isShuffling) service.shuffle()
             }
         })
@@ -223,7 +224,7 @@ object MediaUtils {
         }, { l, service ->
             if (forceAudio) l[position].addFlags(MediaWrapper.MEDIA_FORCE_AUDIO)
             l.takeIf { l.isNotEmpty() }?.let { list ->
-                service.load(list, if (shuffle) SecureRandom().nextInt(min(list.size, MEDIALIBRARY_PAGE_SIZE)) else position)
+                service.load(list, if (shuffle) ShuffleHistory.randomStart(min(list.size, MEDIALIBRARY_PAGE_SIZE)) { list[it].uri?.toString() } else position)
                 if (shuffle && !service.isShuffling) service.shuffle()
             }
         })
@@ -237,7 +238,7 @@ object MediaUtils {
         }, {l, service ->
             if (forceAudio) l[l.indexOf(mediaToPlay)].addFlags(MediaWrapper.MEDIA_FORCE_AUDIO)
             l.takeIf { l.isNotEmpty() }?.let { list ->
-                service.load(list, if (shuffle) SecureRandom().nextInt(min(list.size, MEDIALIBRARY_PAGE_SIZE)) else list.indexOf(mediaToPlay))
+                service.load(list, if (shuffle) ShuffleHistory.randomStart(min(list.size, MEDIALIBRARY_PAGE_SIZE)) { list[it].uri?.toString() } else list.indexOf(mediaToPlay))
                 if (shuffle && !service.isShuffling) service.shuffle()
             }
         })
@@ -249,7 +250,7 @@ object MediaUtils {
             fun play(list: List<MediaWrapper>) {
                 if (forceAudio) list[position].addFlags(MediaWrapper.MEDIA_FORCE_AUDIO)
 
-                service.load(list, if (shuffle) SecureRandom().nextInt(min(count, MEDIALIBRARY_PAGE_SIZE)) else position)
+                service.load(list, if (shuffle) ShuffleHistory.randomStart(min(list.size, MEDIALIBRARY_PAGE_SIZE)) { list[it].uri?.toString() } else position)
                 if (shuffle && !service.isShuffling) service.shuffle()
             }
             when (count) {
@@ -281,7 +282,7 @@ object MediaUtils {
     fun openList(context: Context?, list: List<MediaWrapper>, position: Int, shuffle: Boolean = false) {
         if (list.isEmpty() || context == null) return
         SuspendDialogCallback(context) { service ->
-            val realPos = if (shuffle) SecureRandom().nextInt(list.size)
+            val realPos = if (shuffle) ShuffleHistory.randomStart(list.size) { list[it].uri?.toString() }
             else position
             service.load(list, realPos)
             if (shuffle && !service.isShuffling) service.shuffle()
