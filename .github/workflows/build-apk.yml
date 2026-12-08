@@ -22,8 +22,6 @@ jobs:
           echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
       - name: DIAG keystore before build
         run: |
-          echo "HOME=$HOME ANDROID_USER_HOME=$ANDROID_USER_HOME"
-          ls -l --time-style=full-iso ~/.android/
           keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -i "sha" || echo "keytool could not read the keystore"
       - name: Accept Android SDK licenses
         run: |
@@ -36,10 +34,12 @@ jobs:
           gradle-version: current
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
+      - name: DIAG signingReport
+        if: always()
+        run: gradle :application:app:signingReport | grep -A8 -E "^Variant: debug$" || true
       - name: DIAG signer after build
         if: always()
         run: |
-          ls -l --time-style=full-iso ~/.android/
           keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -i "sha" || echo "keytool could not read the keystore"
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
           for f in $(find . -path '*build/outputs/apk/*' -name '*.apk'); do echo "$f"; "$APKSIGNER" verify --print-certs "$f" | grep -i "SHA-256"; done
