@@ -30,8 +30,8 @@
         <SeekBarPreference
             app:singleLineTitle="false"
             android:key="shuffle_avoid_days"
-            android:title="Evitar repetir canciones en aleatorio (días)"
-            android:summary="Días sin repetir canciones ya reproducidas (0 = desactivado)"
+            android:title="Avoid recent tracks in shuffle (days)"
+            android:summary="Do not repeat tracks played in the last N days (0 = disabled)"
             android:defaultValue="7"
             app:min="0"
             android:max="30"
